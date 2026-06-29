@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import '../models/employee.dart';
 import '../providers/employee_provider.dart';
 
-class EmployeeDetailScreen extends StatelessWidget {
+class EmployeeDetailScreen extends StatefulWidget {
   final Employee employee;
 
   const EmployeeDetailScreen({
@@ -13,7 +13,23 @@ class EmployeeDetailScreen extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  State<EmployeeDetailScreen> createState() =>
+      _EmployeeDetailScreenState();
+}
+
+class _EmployeeDetailScreenState
+    extends State<EmployeeDetailScreen> { 
+     final nameController = TextEditingController();
+final emailController = TextEditingController();
+final phoneController = TextEditingController();
+final positionController = TextEditingController();
+final departmentController = TextEditingController(); 
+ 
+
+  @override
+  Widget build(BuildContext context) {final employee = context.watch<EmployeeProvider>().employees.firstWhere(
+  (e) => e.id == widget.employee.id,
+);
     return Scaffold(
       appBar: AppBar(
         title: const Text("Employee Details"),
@@ -31,7 +47,7 @@ class EmployeeDetailScreen extends StatelessWidget {
               radius: 50,
               backgroundColor: Colors.indigo,
               child: Text(
-                employee.name[0].toUpperCase(),
+               employee.name[0].toUpperCase(),
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 36,
@@ -107,21 +123,125 @@ class EmployeeDetailScreen extends StatelessWidget {
             const SizedBox(height: 30),
 
             SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                icon: const Icon(Icons.edit),
-                label: const Text("Edit Employee"),
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        "Edit Screen will be added later",
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
+  width: double.infinity,
+  child: ElevatedButton.icon(
+    icon: const Icon(Icons.edit),
+    label: const Text("Edit Employee"),
+    onPressed: () {
+
+      nameController.text = employee.name;
+      emailController.text = employee.email;
+      phoneController.text = employee.phone;
+      positionController.text = employee.position;
+      departmentController.text = employee.department;
+
+      showDialog(
+        context: context,
+        builder: (context) {
+          return AlertDialog(
+            title: const Text("Edit Employee"),
+
+            content: SizedBox(
+  width: 350,
+  child: SingleChildScrollView(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+
+        TextField(
+          controller: nameController,
+          decoration: const InputDecoration(
+            labelText: "Name",
+            border: OutlineInputBorder(),
+          ),
+        ),
+
+        const SizedBox(height: 15),
+
+        TextField(
+          controller: emailController,
+          decoration: const InputDecoration(
+            labelText: "Email",
+            border: OutlineInputBorder(),
+          ),
+        ),
+
+        const SizedBox(height: 15),
+
+        TextField(
+          controller: phoneController,
+          decoration: const InputDecoration(
+            labelText: "Phone",
+            border: OutlineInputBorder(),
+          ),
+        ),
+
+        const SizedBox(height: 15),
+
+        TextField(
+          controller: positionController,
+          decoration: const InputDecoration(
+            labelText: "Designation",
+            border: OutlineInputBorder(),
+          ),
+        ),
+
+        const SizedBox(height: 15),
+
+        TextField(
+          controller: departmentController,
+          decoration: const InputDecoration(
+            labelText: "Department",
+            border: OutlineInputBorder(),
+          ),
+        ),
+
+      ],
+    ),
+  ),
+),
+
+           actions: [
+
+  TextButton(
+    onPressed: () {
+      Navigator.pop(context);
+    },
+    child: const Text("Cancel"),
+  ),
+
+  ElevatedButton.icon(
+    icon: const Icon(Icons.save),
+    label: const Text("Update"),
+    onPressed: () async {
+
+      Employee updatedEmployee = employee.copyWith(
+        name: nameController.text.trim(),
+        email: emailController.text.trim(),
+        phone: phoneController.text.trim(),
+        position: positionController.text.trim(),
+        department: departmentController.text.trim(),
+      );
+
+      await context.read<EmployeeProvider>()
+          .updateEmployee(updatedEmployee);
+
+      Navigator.pop(context);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Employee updated successfully"),
+        ),
+      );
+    },
+  ),
+],
+          );
+        },
+      );
+    },
+  ),
+),
 
             const SizedBox(height: 15),
 
@@ -169,7 +289,7 @@ class EmployeeDetailScreen extends StatelessWidget {
                     Provider.of<EmployeeProvider>(
                       context,
                       listen: false,
-                    ).deleteEmployee(employee.id);
+                    ).deleteEmployee(widget.employee.id);
 
                     Navigator.pop(context);
                   }

@@ -20,9 +20,9 @@ class EmployeeProvider extends ChangeNotifier {
     loadData();
   }
 
-  // -------------------------------
+  
   // Load Saved Data
-  // -------------------------------
+  
 
   Future<void> loadData() async {
     _employees = await _storageService.loadEmployees();
@@ -31,9 +31,9 @@ class EmployeeProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // -------------------------------
+ 
   // Save Data
-  // -------------------------------
+  
 
   Future<void> _saveEmployees() async {
     await _storageService.saveEmployees(_employees);
@@ -43,9 +43,9 @@ class EmployeeProvider extends ChangeNotifier {
     await _storageService.saveAttendance(_attendanceList);
   }
 
-  // -------------------------------
+  
   // API
-  // -------------------------------
+ 
 
   Future<void> fetchEmployees() async {
     if (_employees.isNotEmpty) return;
@@ -57,10 +57,8 @@ class EmployeeProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // -------------------------------
   // Employee CRUD
-  // -------------------------------
-
+ 
   Future<void> addEmployee(Employee employee) async {
     _employees.add(employee);
 
@@ -179,11 +177,25 @@ class EmployeeProvider extends ChangeNotifier {
 
   int get employeeCount => _employees.length;
 
-  int get presentCount =>
-      _attendanceList.where((a) => a.status == "Present").length;
+ int get presentCount {
+  String today = DateFormat('dd-MM-yyyy').format(DateTime.now());
 
-  int get absentCount =>
-      _attendanceList.where((a) => a.status == "Absent").length;
+  return _attendanceList.where(
+    (attendance) =>
+        attendance.date == today &&
+        attendance.status == "Present",
+  ).length;
+}
+
+int get absentCount {
+  String today = DateFormat('dd-MM-yyyy').format(DateTime.now());
+
+  return _attendanceList.where(
+    (attendance) =>
+        attendance.date == today &&
+        attendance.status == "Absent",
+  ).length;
+}
 
   // -------------------------------
   // Attendance History
